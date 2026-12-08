@@ -1,0 +1,165 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Bayesian Threat Detection Lab</title>
+<style>
+:root{--bg:#f4f6ff;--card:#fff;--ink:#14163a;--mut:#5f6590;--bd:#dde1f7;--b:#4f46e5;--t:#0891b2;--ok:#10b981;--warn:#f59e0b;--bad:#ef4444;--soft:#ebedff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c0e24;--card:#161938;--ink:#e8eaff;--mut:#9aa0cc;--bd:#2a2e5c;--b:#8b85ff;--t:#22d3ee;--soft:#202452}}
+:root[data-theme=dark]{--bg:#0c0e24;--card:#161938;--ink:#e8eaff;--mut:#9aa0cc;--bd:#2a2e5c;--b:#8b85ff;--t:#22d3ee;--soft:#202452}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 system-ui,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--card)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--card);border-bottom:1px solid var(--bd);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 14px}
+.brand{font-weight:800;color:var(--ink);text-decoration:none}nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{text-decoration:none;color:var(--b);font-weight:700;padding:5px 12px;border-radius:99px;background:var(--soft);font-size:.86rem}nav a.on{background:var(--b);color:#fff}
+main{max-width:1000px;margin:auto;padding:0 14px 40px}.page{display:none;animation:in .35s}.page.on{display:block}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.hero{text-align:center;padding:34px 8px 10px}.hero h1{margin:6px 0;font-size:clamp(25px,5vw,42px);line-height:1.15}.eyebrow{font-size:.78rem;letter-spacing:.14em;color:var(--b);font-weight:800}
+.sub{color:var(--mut);margin:4px 0}.formula{display:inline-block;background:var(--soft);border-radius:12px;padding:8px 16px;font:700 1.05rem ui-monospace,Menlo,monospace;margin:10px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:18px 0}
+.mc{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;box-shadow:0 6px 24px #4f46e518;transition:.2s}.mc:hover{transform:translateY(-4px);border-color:var(--b)}
+.mc .ic{font-size:1.9rem}.mc h3{margin:6px 0 2px;font-size:1.05rem}.mc span{color:var(--b);font-weight:700}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 6px 24px #4f46e512}
+.ph{padding:22px 0 4px}.badge{display:inline-block;background:var(--b);color:#fff;border-radius:99px;padding:2px 12px;font-size:.78rem;font-weight:800}.ph h2{margin:6px 0 0;font-size:clamp(21px,4vw,31px)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.steps div{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:.92rem}.steps b{color:var(--b)}
+canvas{width:100%;height:auto;display:block;border-radius:12px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:10px 0}.ctl input[type=range]{flex:1;min-width:150px;accent-color:var(--b)}.ctl label{display:flex;gap:6px;align-items:center;background:var(--soft);padding:6px 12px;border-radius:99px;font-size:.9rem;cursor:pointer}
+button,.btn,select{border:0;border-radius:10px;padding:8px 16px;font-weight:700;color:#fff;background:var(--b);cursor:pointer;text-decoration:none;font-size:.93rem;font-family:inherit}button.g,.btn.g,select{background:var(--soft);color:var(--ink)}button.on{background:var(--t)}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}.kp div{border-radius:12px;padding:10px;background:var(--soft);text-align:center;font-size:.82rem}.kp b{display:block;font-size:1.25rem;color:var(--b)}.kp small{color:var(--mut)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.85rem}td,th{border-bottom:1px solid var(--bd);padding:5px 7px;text-align:left;vertical-align:top}th{color:var(--mut)}tr.x td{color:var(--bad);text-decoration:line-through}
+.ch{display:inline-block;background:var(--soft);border-radius:8px;padding:0 6px;margin:1px;font-size:.76rem;white-space:nowrap}
+.pb{display:grid;grid-template-columns:130px 1fr 56px;gap:8px;align-items:center;margin:6px 0;font-size:.88rem}.tr{background:var(--soft);border-radius:6px;height:14px;overflow:hidden}.tr i{display:block;height:100%;border-radius:6px;transition:width .3s}
+.res{background:linear-gradient(135deg,var(--b),var(--t));color:#fff;border-radius:14px;padding:12px 16px;font-weight:700;margin-top:10px}
+.act{display:inline-block;color:#fff;border-radius:8px;padding:1px 10px;font-weight:800;font-size:.8rem}
+.pn{display:flex;justify-content:space-between;gap:10px;margin:22px 0}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}.flow>div{flex:1 1 150px;background:var(--soft);border-radius:14px;padding:10px;font-size:.85rem}.flow>div b{color:var(--b);display:block}
+.cm{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px;text-align:center;font-size:.85rem}.cm div{padding:10px;border-radius:8px;background:var(--soft)}.cm .h{background:none;color:var(--mut);font-weight:700}
+footer{text-align:center;color:var(--mut);font-size:.82rem;padding:16px}ul{padding-left:20px}
+</style></head><body>
+<header><a class="brand" href="#home">🛡️ Threat Detection Lab</a><nav><a href="#home">Home</a><a href="#m1">1 · Traffic</a><a href="#m2">2 · Bayes</a><a href="#m3">3 · Decision</a><a href="#m4">4 · Evaluate</a><a href="#end">Summary</a></nav></header>
+<main>
+<section class="page" id="home">
+<div class="hero"><div class="eyebrow">UBA5320 · PROBABILISTIC METHODS AND LINEAR ALGEBRA</div><h1>Bayesian Decision-Making for Cybersecurity Threat Detection</h1>
+<p class="sub">Observe traffic → estimate threat probability → choose the lowest-risk response. One module at a time.</p>
+<div class="formula">P(H|E) = P(E|H)·P(H) / P(E)</div></div>
+<div class="cards">
+<a class="mc" href="#m1"><div class="ic">📡</div><h3>Module 1 · Traffic &amp; Features</h3><p class="sub">Clean flow records, compute connection rate and z-scores.</p><span>Start →</span></a>
+<a class="mc" href="#m2"><div class="ic">🧠</div><h3>Module 2 · Bayesian Inference</h3><p class="sub">Prior × likelihood gives the posterior for 5 traffic classes.</p><span>Start →</span></a>
+<a class="mc" href="#m3"><div class="ic">⚖️</div><h3>Module 3 · Risk Decision</h3><p class="sub">Pick Allow, Alert or Block with minimum expected risk.</p><span>Start →</span></a>
+<a class="mc" href="#m4"><div class="ic">📊</div><h3>Module 4 · Alert &amp; Evaluate</h3><p class="sub">Precision, recall, F1, alert log and learning.</p><span>Start →</span></a></div>
+<div class="card"><b>How to use this lab</b><div class="steps" style="margin-top:8px"><div><b>1.</b> Open a module from the menu.</div><div><b>2.</b> Read the 3 short steps.</div><div><b>3.</b> Change the controls; the calculation and result update live.</div></div></div>
+</section>
+
+<section class="page" id="m1">
+<div class="ph"><span class="badge">Module 1</span><h2>Traffic Data Collection &amp; Feature Extraction</h2><p class="sub">Goal: turn raw flow records into a clean, labelled feature table.</p></div>
+<div class="card"><div class="steps"><div><b>1.</b> Collect flow records (duration, packets, bytes, connections).</div><div><b>2.</b> Clean: remove duplicates and rows with missing values.</div><div><b>3.</b> Features: r = N/Δt and z = (x − μ)/σ. Big z means unusual.</div></div></div>
+<div class="card"><div class="ctl"><button id="cl" class="g">🧹 Clean data: OFF</button><select id="ft"><option value="0">Feature: packets</option><option value="1">Feature: bytes</option><option value="2" selected>Feature: connection rate r</option></select></div>
+<div class="ctl"><b>Window Δt =</b><input type="range" id="dt" min="1" max="60" value="10"><b id="vdt">10 s</b></div>
+<div class="scroll" id="t1"></div><div class="res" id="r1"></div></div>
+<div class="pn"><a class="btn g" href="#home">← Home</a><a class="btn" href="#m2">Next: Bayes →</a></div>
+</section>
+
+<section class="page" id="m2">
+<div class="ph"><span class="badge">Module 2</span><h2>Bayesian Probability Modelling</h2><p class="sub">Goal: compute the posterior P(class | evidence) with Naive Bayes.</p></div>
+<div class="card"><div class="steps"><div><b>1.</b> Prior P(T): how common attacks are (slider).</div><div><b>2.</b> Likelihood P(E|class): multiply the evidence you tick.</div><div><b>3.</b> Posterior = prior × likelihood ÷ P(E). Attack classes share the prior.</div></div></div>
+<div class="card"><b>Evidence observed on this connection</b><div class="ctl" id="ev"></div>
+<div class="ctl"><b>Attack prior P(T) =</b><input type="range" id="pr" min="1" max="50" value="10"><b id="vpr">10%</b></div>
+<div id="pb"></div><div class="res" id="r2"></div></div>
+<div class="card"><b>Step-by-step calculation</b><div class="scroll" id="t2"></div></div>
+<div class="pn"><a class="btn g" href="#m1">← Traffic</a><a class="btn" href="#m3">Next: Decision →</a></div>
+</section>
+
+<section class="page" id="m3">
+<div class="ph"><span class="badge">Module 3</span><h2>Bayesian Decision-Making &amp; Risk Minimisation</h2><p class="sub">Goal: choose the action with the lowest expected risk.</p></div>
+<div class="card"><div class="steps"><div><b>1.</b> Actions: Allow, Alert, Block.</div><div><b>2.</b> Loss matrix: cost of a missed attack vs a false alarm.</div><div><b>3.</b> Risk(a) = p·L(a,Threat) + (1−p)·L(a,Benign). Take the smallest.</div></div></div>
+<div class="card"><div class="ctl"><b>Threat probability p =</b><input type="range" id="p3" min="0" max="100" value="50"><b id="vp3">50%</b><button class="g" id="use2">Use Module 2 result</button></div>
+<canvas id="c3"></canvas><div class="kp" id="k3"></div><div class="res" id="r3"></div></div>
+<div class="card"><b>Loss matrix (edit the costs)</b>
+<div class="ctl"><b>Missed attack (Allow):</b><input type="range" id="cm" min="10" max="500" value="100"><b id="vcm"></b></div>
+<div class="ctl"><b>Alert, real threat:</b><input type="range" id="ca" min="0" max="50" value="10"><b id="vca"></b></div>
+<div class="ctl"><b>Alert, benign (false alarm):</b><input type="range" id="cf" min="1" max="50" value="5"><b id="vcf"></b></div>
+<div class="ctl"><b>Block, benign (outage):</b><input type="range" id="cb" min="1" max="100" value="20"><b id="vcb"></b></div>
+<div class="scroll" id="t3"></div></div>
+<div class="pn"><a class="btn g" href="#m2">← Bayes</a><a class="btn" href="#m4">Next: Evaluate →</a></div>
+</section>
+
+<section class="page" id="m4">
+<div class="ph"><span class="badge">Module 4</span><h2>Alerting, Evaluation &amp; Continuous Learning</h2><p class="sub">Goal: test the whole pipeline on 500 simulated events and learn from labels.</p></div>
+<div class="card"><div class="steps"><div><b>1.</b> Each event is scored by Modules 2 and 3 and gets an action.</div><div><b>2.</b> Compare with true labels: precision, recall, F1.</div><div><b>3.</b> Press Learn: the prior is updated from analyst labels.</div></div></div>
+<div class="card"><div class="ctl"><b>True attack rate =</b><input type="range" id="tr" min="1" max="30" value="8"><b id="vtr"></b></div>
+<div class="ctl"><b>Model’s prior =</b><input type="range" id="mp" min="1" max="50" value="25"><b id="vmp"></b></div>
+<div class="ctl"><button id="learn">🎓 Learn from analyst labels</button><button class="g" id="newS">🎲 New sample</button></div>
+<div class="kp" id="k4"></div><div class="row2" style="display:flex;flex-wrap:wrap;gap:14px"><div style="flex:1 1 260px"><b>Confusion matrix</b><div class="cm" id="cm4"></div></div><div style="flex:1 1 300px"><b>Alert log (latest 6)</b><div class="scroll" id="lg"></div></div></div>
+<div class="res" id="r4"></div></div>
+<div class="pn"><a class="btn g" href="#m3">← Decision</a><a class="btn" href="#end">See summary →</a></div>
+</section>
+
+<section class="page" id="end">
+<div class="ph"><span class="badge">Summary</span><h2>System Architecture &amp; Results</h2><p class="sub">Live values from your current settings.</p></div>
+<div class="card"><div class="flow" id="fl"></div></div>
+<div class="cards"><div class="mc"><h3>✅ Advantages</h3><p class="sub">Probabilistic, evidence-aware, cost-sensitive, adaptable and auditable.</p></div><div class="mc"><h3>🌐 Applications</h3><p class="sub">Enterprise, campus, cloud and IoT networks; SOC analyst triage.</p></div><div class="mc"><h3>🚀 Future scope</h3><p class="sub">Real-time streaming, Bayesian networks, concept-drift detection, threat intelligence feeds.</p></div></div>
+<div class="card"><b>Conclusion</b><ul><li>Bayes’ theorem turns uncertain traffic evidence into a threat probability.</li><li>Minimising expected risk balances missed attacks against false alarms.</li><li>Alerting and continuous learning keep the system accurate as traffic changes.</li></ul><p class="sub">Simulated data is used for demonstration. Key ideas: Bayes (1763), Denning (1987), Axelsson (2000), Sommer &amp; Paxson (2010), NIST SP 800-94.</p></div>
+<div class="pn"><a class="btn g" href="#m4">← Evaluate</a><a class="btn" href="#home">Home</a></div>
+</section>
+</main>
+<footer>Konduri Saheel (192525327) · SIMATS Engineering<br>Under the supervision of Dr. Boomija</footer>
+<script>
+const $=i=>document.getElementById(i),f=(v,d=2)=>v.toFixed(d),pc=v=>(v*100).toFixed(1)+'%',V=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const dpr=Math.min(devicePixelRatio||1,2),cv=(id,w,h)=>{const c=$(id);c.width=w*dpr;c.height=h*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);return x};let cur='home';
+const FE=['High connection rate','Many ports scanned','Large byte volume','Unusual port used','Failed logins'],FS=['rate','ports','bytes','oddport','logins'];
+const CL=['Benign','DoS','Probe','Malware','Unauthorized access'],CC=['#10b981','#ef4444','#f59e0b','#8b5cf6','#06b6d4'];
+const LK=[[.05,.02,.10,.03,.02],[.95,.10,.60,.05,.02],[.30,.95,.05,.30,.05],[.20,.10,.50,.70,.10],[.05,.15,.15,.30,.90]],SP=[.4,.3,.2,.1];
+const fac=(c,ev)=>ev.map((e,j)=>e?LK[c][j]:1-LK[c][j]);
+const post=(p,ev)=>{const pr=[1-p,...SP.map(s=>p*s)],u=pr.map((q,c)=>q*fac(c,ev).reduce((a,b)=>a*b,1)),s=u.reduce((a,b)=>a+b,0);return{pr,u,s,po:u.map(v=>v/s)}};
+/* ===== MODULE 1 ===== */
+const FL=[[1,'TCP',2.1,40,5200,12,0],[2,'TCP',1.4,32,4100,9,0],[3,'UDP',.8,18,1900,6,0],[4,'TCP',3,55,7300,14,0],[5,'ICMP',.2,8,640,3,0],[6,'TCP',.1,900,54000,480,1],[7,'TCP',.05,600,36000,350,1],[8,'TCP',.3,120,6000,150,1],[9,'UDP',1.2,25,2800,8,0],[2,'TCP',1.4,32,4100,9,0],[11,'TCP',.9,null,null,10,0],[12,'TCP',.15,700,41000,410,1]];
+let clean=false;
+function d1(){const dt=+$('dt').value,ft=+$('ft').value;$('vdt').textContent=dt+' s';const seen=new Set();
+let rows=FL.map(r=>{const k=r.join(),flag=seen.has(k)?'duplicate':r[3]==null?'missing':'';seen.add(k);return{r,flag}});if(clean)rows=rows.filter(o=>!o.flag);
+const val=r=>ft==0?r[3]:ft==1?r[4]:r[5]/dt,vs=rows.map(o=>val(o.r)).filter(v=>v!=null),mu=vs.reduce((a,b)=>a+b,0)/vs.length,sd=Math.sqrt(vs.reduce((a,b)=>a+(b-mu)**2,0)/vs.length);
+let s='<table><tr><th>ID<th>Proto<th>Dur (s)<th>Packets<th>Bytes<th>Conns<th>r = N/Δt<th>z-score<th>Label</tr>',hi=0,hit=0;
+rows.forEach(o=>{const r=o.r,v=val(r),z=v==null?null:(v-mu)/sd;if(z!=null&&z>1){hi++;if(r[6])hit++}
+s+=`<tr class="${o.flag?'x':''}"><td>${r[0]}<td>${r[1]}<td>${r[2]}<td>${r[3]??'–'}<td>${r[4]??'–'}<td>${r[5]}<td>${f(r[5]/dt)}/s<td>${z==null?'–':`<span class=ch style="background:${z>1?'#ef444455':''}">${f(z)}</span>`}<td>${o.flag?`<i>${o.flag}</i>`:r[6]?'<b style="color:var(--bad)">attack</b>':'normal'}</tr>`});
+$('t1').innerHTML=s+'</table>';$('r1').textContent=`${rows.length} rows${clean?' (clean)':' (raw: 1 duplicate, 1 missing)'} · μ = ${f(mu)}, σ = ${f(sd)} · ${hi} flows have z > 1, ${hit} of them are real attacks.`}
+$('cl').onclick=()=>{clean=!clean;$('cl').textContent='🧹 Clean data: '+(clean?'ON':'OFF');$('cl').className=clean?'on':'g';d1()};$('dt').oninput=d1;$('ft').onchange=d1;
+/* ===== MODULE 2 ===== */
+let pT=0,EV=[true,false,true,false,false];
+$('ev').innerHTML=FE.map((n,j)=>`<label><input type="checkbox" data-j="${j}"${EV[j]?' checked':''}> ${n}</label>`).join('');
+document.querySelectorAll('[data-j]').forEach(c=>c.onchange=()=>{EV[+c.dataset.j]=c.checked;d2()});$('pr').oninput=d2;
+function d2(){const p=+$('pr').value/100;$('vpr').textContent=pc(p);const R=post(p,EV);pT=1-R.po[0];
+$('pb').innerHTML=CL.map((n,c)=>`<div class=pb><span>${n}</span><div class=tr><i style="width:${R.po[c]*100}%;background:${CC[c]}"></i></div><b>${pc(R.po[c])}</b></div>`).join('');
+const top=R.po.indexOf(Math.max(...R.po.slice(1)),1);$('r2').textContent=`P(Threat | evidence) = ${pc(pT)}. Most likely attack type: ${CL[top]} (${pc(R.po[top])}).`;
+let s='<table><tr><th>Class<th>Prior<th>Likelihood factors P(E|class)<th>Prior × L<th>Posterior</tr>';
+CL.forEach((n,c)=>{const fs=fac(c,EV),L=fs.reduce((a,b)=>a*b,1);s+=`<tr><td style="color:${CC[c]}"><b>${n}</b><td>${f(R.pr[c],3)}<td>${fs.map((v,j)=>`<span class=ch>${FS[j]} ${EV[j]?'✓':'✗'} ${f(v)}</span>`).join('')}<br>L = ${L.toExponential(2)}<td>${R.u[c].toExponential(2)}<td><b>${pc(R.po[c])}</b></tr>`});
+$('t2').innerHTML=s+`<tr><td colspan=3><b>P(E) = Σ prior × L</b><td colspan=2><b>${R.s.toExponential(3)}</b></tr></table><p class=sub>Posterior = (prior × L) ÷ P(E). P(Threat|E) = 1 − P(Benign|E).</p>`}
+/* ===== MODULE 3 ===== */
+const C={miss:100,aft:10,afb:5,bfb:20},AC={Allow:'#10b981',Alert:'#f59e0b',Block:'#ef4444'},AN=['Allow','Alert','Block'];
+const risk=p=>({Allow:p*C.miss,Alert:p*C.aft+(1-p)*C.afb,Block:(1-p)*C.bfb}),best=p=>{const r=risk(p);return AN.reduce((a,k)=>r[k]<r[a]?k:a,'Allow')};
+const thr=()=>{const o=[];let l=best(0);for(let i=1;i<=1000;i++){const b=best(i/1000);if(b!=l){o.push([i/1000,l,b]);l=b}}return o};
+const c3=cv('c3',900,300),X3=p=>50+p*820;
+function d3(){const p=+$('p3').value/100;$('vp3').textContent=Math.round(p*100)+'%';[['cm','miss'],['ca','aft'],['cf','afb'],['cb','bfb']].forEach(([i,k])=>{C[k]=+$(i).value;$('v'+i).textContent=C[k]});
+const ym=Math.max(C.miss,C.aft,C.afb,C.bfb)*1.1,Y=v=>270-v/ym*250,ink=V('--ink'),mut=V('--mut');c3.clearRect(0,0,900,300);c3.font='12px system-ui';
+c3.strokeStyle=V('--bd');c3.lineWidth=1;[0,.25,.5,.75,1].forEach(q=>{c3.beginPath();c3.moveTo(X3(q),20);c3.lineTo(X3(q),270);c3.stroke();c3.fillStyle=mut;c3.textAlign='center';c3.fillText(Math.round(q*100)+'%',X3(q),288)});
+AN.forEach(k=>{c3.strokeStyle=AC[k];c3.lineWidth=2.5;c3.beginPath();for(let i=0;i<=100;i++)c3[i?'lineTo':'moveTo'](X3(i/100),Y(risk(i/100)[k]));c3.stroke()});
+c3.lineWidth=7;c3.globalAlpha=.35;for(let i=0;i<100;i++){const q=i/100,b=best(q);c3.strokeStyle=AC[b];c3.beginPath();c3.moveTo(X3(q),Y(risk(q)[b]));c3.lineTo(X3(q+.01),Y(risk(q+.01)[best(q+.01)]));c3.stroke()}c3.globalAlpha=1;
+c3.textAlign='left';AN.forEach((k,i)=>{c3.fillStyle=AC[k];c3.fillText('━ '+k,60+i*80,16)});c3.fillStyle=mut;c3.fillText('expected risk vs threat probability p (thick = best action)',270,16);
+const r=risk(p),b=best(p);c3.strokeStyle=ink;c3.setLineDash([4,4]);c3.beginPath();c3.moveTo(X3(p),20);c3.lineTo(X3(p),270);c3.stroke();c3.setLineDash([]);c3.beginPath();c3.arc(X3(p),Y(r[b]),8,0,7);c3.fillStyle=AC[b];c3.fill();c3.strokeStyle='#fff';c3.lineWidth=2.5;c3.stroke();
+$('k3').innerHTML=AN.map(k=>`<div style="${k==b?'outline:3px solid '+AC[k]:''}"><small>Risk(${k})</small><b style="color:${AC[k]}">${f(r[k],1)}</b></div>`).join('');
+const T=thr();$('r3').textContent=`At p = ${pc(p)} the lowest-risk action is ${b.toUpperCase()}. Thresholds: ${T.map(t=>`${t[1]}→${t[2]} at p ≈ ${pc(t[0])}`).join(' · ')||'none'}.`;
+$('t3').innerHTML=`<table><tr><th>Action<th>L(a, Benign)<th>L(a, Threat)<th>Expected risk at p = ${f(p,2)}</tr><tr><td>Allow<td>0<td>${C.miss}<td>${f(p,2)}×${C.miss} = <b>${f(r.Allow,1)}</b></tr><tr><td>Alert<td>${C.afb}<td>${C.aft}<td>${f(p,2)}×${C.aft} + ${f(1-p,2)}×${C.afb} = <b>${f(r.Alert,1)}</b></tr><tr><td>Block<td>${C.bfb}<td>0<td>${f(1-p,2)}×${C.bfb} = <b>${f(r.Block,1)}</b></tr></table>`}
+['p3','cm','ca','cf','cb'].forEach(i=>$(i).oninput=d3);$('use2').onclick=()=>{$('p3').value=Math.round(pT*100);d3()};
+/* ===== MODULE 4 ===== */
+let seed=7,EVS=[],N4=500;const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function gen(){const R=mul(seed),tr=+$('tr').value/100;EVS=[];for(let i=0;i<N4;i++){const at=R()<tr;let c=0;if(at){const u=R();let s=0;c=4;for(let k=0;k<4;k++){s+=SP[k];if(u<s){c=k+1;break}}}EVS.push({c,at,ev:LK[c].map(q=>R()<q)})}}
+let M={};
+function d4(){$('vtr').textContent=$('tr').value+'%';$('vmp').textContent=$('mp').value+'%';const mp=+$('mp').value/100;let TP=0,FP=0,FN=0,TN=0;const cnt={Allow:0,Alert:0,Block:0},log=[];
+EVS.forEach((e,i)=>{const R=post(mp,e.ev),p=1-R.po[0],a=best(p);cnt[a]++;const fl=a!='Allow';if(fl&&e.at)TP++;else if(fl)FP++;else if(e.at)FN++;else TN++;if(fl)log.push({i,p,a,e,top:R.po.indexOf(Math.max(...R.po.slice(1)),1)})});
+const pr=TP/(TP+FP||1),rc=TP/(TP+FN||1),f1=pr+rc?2*pr*rc/(pr+rc):0,acc=(TP+TN)/N4,far=FP/(FP+TN||1);M={TP,FP,FN,TN,pr,rc,f1,acc,far,cnt};
+$('k4').innerHTML=[['Precision',pr],['Recall',rc],['F1-score',f1],['Accuracy',acc],['False-alarm rate',far]].map(([n,v])=>`<div><small>${n}</small><b>${pc(v)}</b></div>`).join('');
+$('cm4').innerHTML=`<div class=h></div><div class=h>Flagged</div><div class=h>Allowed</div><div class=h>Real attack</div><div style="background:#10b98133"><b>${TP}</b><br>TP</div><div style="background:#ef444433"><b>${FN}</b><br>FN</div><div class=h>Benign</div><div style="background:#f59e0b33"><b>${FP}</b><br>FP</div><div style="background:#10b98133"><b>${TN}</b><br>TN</div>`;
+$('lg').innerHTML='<table><tr><th>#<th>Type<th>P(T)<th>Action<th>Truth</tr>'+log.slice(-6).reverse().map(l=>`<tr><td>${l.i+1}<td>${CL[l.top]}<td>${pc(l.p)}<td><span class=act style="background:${AC[l.a]}">${l.a}</span><td>${l.e.at?'✓ real':'✗ false alarm'}</tr>`).join('')+'</table>';
+$('r4').textContent=`${N4} events: ${cnt.Allow} allowed, ${cnt.Alert} alerts, ${cnt.Block} blocked. F1 = ${pc(f1)} with prior ${$('mp').value}%.`}
+$('tr').oninput=()=>{gen();d4()};$('mp').oninput=d4;$('newS').onclick=()=>{seed=Math.floor(Math.random()*1e6);gen();d4()};
+$('learn').onclick=()=>{const n=EVS.filter(e=>e.at).length;$('mp').value=Math.max(1,Math.round((n+1)/(N4+2)*100));d4()};
+/* ===== SUMMARY + ROUTER ===== */
+function sum(){const p=+$('p3').value/100;$('fl').innerHTML=[['📡 Traffic source',`${FL.length} sample flows, ${N4} simulated events`],['🧹 Feature layer','5 indicators, r = N/Δt, z-scores'],['🧠 Bayesian engine',`P(Threat|E) = ${pc(pT)} (Module 2)`],['⚖️ Decision layer',`p = ${pc(p)} → ${best(p)}`],['🚨 Response',`F1 = ${pc(M.f1)}, ${M.cnt.Alert+M.cnt.Block} flagged`]].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')}
+const PG=['home','m1','m2','m3','m4','end'];
+function route(){let h=location.hash.slice(1);if(!PG.includes(h))h='home';cur=h;PG.forEach(p=>{$(p).classList.toggle('on',p==h);const l=document.querySelector(`nav a[href="#${p}"]`);if(l)l.classList.toggle('on',p==h)});scrollTo(0,0);({m1:d1,m2:d2,m3:d3,m4:d4,end:()=>{d2();d3();d4();sum()}})[h]?.()}
+addEventListener('hashchange',route);gen();d1();d2();d3();d4();route();
+</script></body></html>
